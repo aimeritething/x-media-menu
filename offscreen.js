@@ -5,12 +5,31 @@ const MAX_SIDE = 640;
 const MAX_FRAMES = 600;
 const PALETTE_SAMPLES = 16;
 
+// 没下载的 GIF 很快释放，但要比后台的缓存（KEEP_MS，1 分钟）活得久；开始下载的多留一会儿
+const UNUSED_MS = 90_000;
+const DOWNLOADING_MS = 5 * 60_000;
+const timers = new Map(); // blob 地址 → 释放它的定时器
+
+function releaseAfter(blobUrl, ms) {
+  clearTimeout(timers.get(blobUrl));
+  const release = () => {
+    URL.revokeObjectURL(blobUrl);
+    timers.delete(blobUrl);
+  };
+  timers.set(blobUrl, setTimeout(release, ms));
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg.op === 'keepGif') {
+    if (timers.has(msg.blobUrl)) releaseAfter(msg.blobUrl, DOWNLOADING_MS);
+    reply({ ok: true });
+    return;
+  }
   if (msg.op !== 'gif') return;
   convert(msg.url).then(
     (blob) => {
       const blobUrl = URL.createObjectURL(blob);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 5 * 60_000);
+      releaseAfter(blobUrl, UNUSED_MS);
       reply({ ok: true, blobUrl });
     },
     (err) => reply({ ok: false, error: err.detail ? 'loadFailed' : 'gifFailed', detail: err.detail }),

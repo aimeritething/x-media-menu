@@ -56,12 +56,18 @@ function prepareOnce(url, make) {
   return result;
 }
 
-const loadImage = (urls) => prepareOnce(urls[0], async () => (await fetchFirst(urls)).blob());
+// 只提前取原图，不碰候选里垫底的缩略图：否则网络抖一下，点下载时就会存成小图
+const isOriginal = (url) => new URL(url).searchParams.get('name') === 'orig';
+const loadOriginal = (urls) =>
+  prepareOnce(urls[0], async () => (await fetchFirst(urls.filter(isOriginal))).blob());
+
+// 点菜单时用：原图没准备好就重新试一遍，实在取不到才用页面上的图
+const loadImage = (urls) => loadOriginal(urls).catch(async () => (await fetchFirst(urls)).blob());
 const loadGif = (url) => prepareOnce(url, () => toGif(url));
 
 async function prepare({ kind, urls }) {
   check(urls);
-  if (kind === 'image') await loadImage(urls);
+  if (kind === 'image') await loadOriginal(urls);
   if (kind === 'gif') await loadGif(urls[0]);
 }
 
@@ -80,6 +86,7 @@ async function download({ kind, urls, name }) {
   let ext = 'mp4';
   if (kind === 'gif') {
     url = await loadGif(url);
+    await chrome.runtime.sendMessage({ op: 'keepGif', blobUrl: url });
     ext = 'gif';
   } else if (kind === 'image') {
     const blob = await loadImage(urls);

@@ -46,6 +46,9 @@ function parse(buffer) {
   const avc1 = [...boxes(stsd.start + 8, stsd.end)][0];
   if (u32(stsd.start + 4) !== 1 || avc1.type !== 'avc1') return null;
   const avcC = find({ start: avc1.start + 78, end: avc1.end }, 'avcC');
+  // 像素不是正方形时，要按容器里写的比例拉伸，交给 <video> 处理
+  const pasp = find({ start: avc1.start + 78, end: avc1.end }, 'pasp');
+  if (pasp && u32(pasp.start) !== u32(pasp.start + 4)) return null;
   const description = new Uint8Array(buffer, avcC.start, avcC.end - avcC.start);
   const codec = `avc1.${[...description.subarray(1, 4)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 
@@ -55,9 +58,13 @@ function parse(buffer) {
   // 剪辑表：只支持“从某一刻开始完整播放”这种最常见的写法
   const elst = find(trak, 'edts', 'elst');
   let offset = 0;
+  let played = 0; // 实际播放的秒数，0 表示没写
   if (elst) {
     if (u32(elst.start + 4) !== 1) return null;
-    offset = view.getUint8(elst.start) ? Number(view.getBigInt64(elst.start + 16)) : view.getInt32(elst.start + 12);
+    const long = view.getUint8(elst.start);
+    const mvhd = find(moov, 'mvhd');
+    played = (long ? u64(elst.start + 8) : u32(elst.start + 8)) / u32(mvhd.start + (view.getUint8(mvhd.start) ? 20 : 12));
+    offset = long ? Number(view.getBigInt64(elst.start + 16)) : view.getInt32(elst.start + 12);
     if (offset < 0) return null;
   }
 
@@ -90,5 +97,8 @@ function parse(buffer) {
     }
   }
   if (!samples.length || samples.length !== count) return null;
-  return { config: { codec, description }, samples, duration: dts / timescale };
+  const duration = dts / timescale;
+  // 只播放其中一段（差出一帧以上）
+  if (played && Math.abs(played - duration) > duration / count) return null;
+  return { config: { codec, description }, samples, duration };
 }

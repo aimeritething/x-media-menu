@@ -60,6 +60,7 @@
 | `mp4.js` | 精简 MP4 解析器，把视频整理成 WebCodecs 能解码的数据 |
 | `gif.js` | GIF 编码器 |
 | `i18n.js` | 菜单和提示的文案 |
+| `tests/` | 回归用例，用 `node --test` 运行（Node 22.7 或更高版本） |
 | `_locales/` | 插件名称和简介的翻译 |
 
 X 改版后如果认不出视频，先看 `page.js` 里的 `findMedia`；如果按钮没加进 X 的菜单，先看 `content.js` 里的 `extendMenu`。
