@@ -1,65 +1,69 @@
-# X 媒体右键菜单
+# Right-Click Media Menu for X
 
-在 [X](https://x.com) 上右键图片、GIF 或视频，直接下载。图片还可以直接复制。
+English | [简体中文](README.zh-CN.md)
 
-*A Chrome extension that adds download and copy options when you right-click images, GIFs, and videos on X. The menu follows your X display language: English, 简体中文, 繁體中文, 日本語, 한국어.*
+Right-click an image, GIF, or video on [X](https://x.com) to download it. Images can be copied too.
 
-<img src="docs/menu.png" width="480" alt="在 X 的图片上右键，弹出 Copy image、Download image、Copy link 三个选项">
+<img src="docs/menu.png" width="480" alt="Right-clicking an image on X opens a menu with Copy image, Download image, and Copy link">
 
-## 功能
+## Features
 
-| 右键对象 | 菜单 |
+| Right-click on | Menu |
 |---|---|
-| 图片 | 复制图片、下载图片（原图）、复制链接 |
-| GIF | 在 X 自己的菜单里加上：下载 GIF、下载 MP4 |
-| 视频 | 在 X 自己的菜单里加上：下载视频（最高清） |
+| Image | Copy image, download image (original size), copy link |
+| GIF | Adds to X's own menu: download GIF, download MP4 |
+| Video | Adds to X's own menu: download video (highest quality) |
 
-- X 上的 GIF 其实是 mp4，插件会在本地转成真正的 `.gif`，不经过任何第三方服务器。
-- 文字跟随 X 的界面语言：简体中文、繁体中文、英文、日文、韩文，其他语言显示英文。
-- 按住 <kbd>Shift</kbd> 再右键，可以打开原来的菜单。
+- GIFs on X are actually MP4 files. The extension converts them to real `.gif` files on your computer, with no third-party server involved.
+- The menu follows your X display language: English, Simplified Chinese, Traditional Chinese, Japanese, or Korean. Other languages fall back to English.
+- Hold <kbd>Shift</kbd> while right-clicking to open the original menu.
 
-## 安装
+## Install
 
-1. 点页面上的 **Code → Download ZIP**，下载后解压。也可以用 `git clone`。
-2. 打开 `chrome://extensions`，开启右上角的「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择解压出来的文件夹。
-4. 刷新已经打开的 X 页面。
+1. Download `x-media-menu-v*.zip` from [Releases](https://github.com/aimeritething/x-media-menu/releases/latest) and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode** in the top right corner.
+3. Click **Load unpacked** and select the unzipped `x-media-menu` folder.
+4. Refresh any X pages you already have open.
 
-需要 Chrome 116 或更高版本。装好后别移动或删除这个文件夹，Chrome 每次都从这里读取插件。
+Requires Chrome 116 or later. Don't move or delete the folder after installing: Chrome loads the extension from it every time.
 
-**更新：** 用新文件覆盖旧文件夹，在 `chrome://extensions` 里点插件卡片上的刷新按钮，再刷新 X 页面。
+**Update:** download the new zip, replace the old folder with the unzipped one, click the refresh button on the extension's card in `chrome://extensions`, then refresh your X pages.
 
-## 已知限制
+## Known limitations
 
-- 不能复制 GIF 或视频文件：Chrome 不允许插件把它们放进剪贴板。可以先下载，再把文件拖进聊天框。
-- 直播回放没有 mp4，不能下载。
-- 私信里的图片暂不支持。
-- GIF 最长边会缩到 640px，避免文件太大。
+- GIF and video files can't be copied, because Chrome doesn't let extensions put them on the clipboard. Download the file and drag it into your chat instead.
+- Live stream replays have no MP4, so they can't be downloaded.
+- Images in direct messages aren't supported yet.
+- GIFs are scaled down to 640px on the longest side to keep files small.
 
-## 权限
+## Permissions
 
-| 权限 | 用途 |
+| Permission | Used for |
 |---|---|
-| `downloads` | 保存文件 |
-| `offscreen` | 在后台页面里把 mp4 转成 GIF |
-| `pbs.twimg.com`、`video.twimg.com` | 读取 X 的图片和视频 |
+| `downloads` | Saving files |
+| `offscreen` | Converting MP4 to GIF in a background page |
+| `pbs.twimg.com`, `video.twimg.com` | Reading images and videos from X |
 
-插件不收集任何数据。
+The extension doesn't collect any data.
 
-## 代码结构
+## Code structure
 
-没有依赖，也不需要构建，改完代码刷新插件就能看到效果。
+There are no dependencies and no build step. Edit the code, reload the extension, and you'll see the change.
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| `content.js` | 识别右键点中的媒体、显示菜单和提示 |
-| `page.js` | 在页面环境里读取 X 的 React 数据，找到视频的 mp4 地址 |
-| `background.js` | 下载文件，把图片转成 PNG |
-| `offscreen.js` | 逐帧读取 mp4，交给编码器 |
-| `gif.js` | GIF 编码器 |
-| `i18n.js` | 菜单和提示的文案 |
-| `_locales/` | 插件名称和简介的翻译 |
+| `content.js` | Detects the media under the cursor, shows menus and messages |
+| `page.js` | Runs in the page and reads X's React data to find a video's MP4 URL |
+| `background.js` | Downloads files and converts images to PNG |
+| `offscreen.js` | Reads the MP4 frame by frame and feeds the encoder |
+| `gif.js` | GIF encoder |
+| `i18n.js` | Menu and message text |
+| `_locales/` | Translations of the extension's name and description |
 
-X 改版后如果认不出视频，先看 `page.js` 里的 `findMedia`；如果按钮没加进 X 的菜单，先看 `content.js` 里的 `extendMenu`。
+If X changes its site and videos are no longer recognized, start with `findMedia` in `page.js`. If the buttons no longer appear in X's menu, start with `extendMenu` in `content.js`.
 
-使用时请尊重原作者的版权。本项目与 X Corp. 无关。
+Please respect the copyright of original creators. This project is not affiliated with X Corp.
+
+## License
+
+[MIT](LICENSE)
