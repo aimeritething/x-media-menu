@@ -16,6 +16,7 @@ Right-click an image, GIF, or video on [X](https://x.com) to download it. Images
 
 - GIFs on X are actually MP4 files. The extension converts them to real `.gif` files on your computer, with no third-party server involved.
 - The menu follows your X display language: English, Simplified Chinese, Traditional Chinese, Japanese, or Korean. Other languages fall back to English.
+- Images and GIFs start loading as soon as you right-click, so they are usually ready by the time you pick a menu item. Videos only download when you click.
 - Hold <kbd>Shift</kbd> while right-clicking to open the original menu.
 
 ## Install
@@ -55,7 +56,8 @@ There are no dependencies and no build step. Edit the code, reload the extension
 | `content.js` | Detects the media under the cursor, shows menus and messages |
 | `page.js` | Runs in the page and reads X's React data to find a video's MP4 URL |
 | `background.js` | Downloads files and converts images to PNG |
-| `offscreen.js` | Reads the MP4 frame by frame and feeds the encoder |
+| `offscreen.js` | Decodes the MP4 frame by frame and feeds the encoder |
+| `mp4.js` | Minimal MP4 parser that prepares the video for WebCodecs |
 | `gif.js` | GIF encoder |
 | `i18n.js` | Menu and message text |
 | `_locales/` | Translations of the extension's name and description |

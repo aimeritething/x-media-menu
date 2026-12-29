@@ -283,6 +283,12 @@
     return res;
   }
 
+  // 菜单一弹出就让后台先取图、转 GIF，把等待藏在用户选菜单的时间里。
+  // 视频太大，不提前下载。失败也不提示，点菜单时会重新试。
+  function prepare({ kind, urls }) {
+    if (kind !== 'video') send({ op: 'prepare', kind, urls }).catch(() => {});
+  }
+
   async function copyImage(media) {
     toast(t('copying'), { sticky: true });
     const png = send({ op: 'png', urls: media.urls }).then(({ dataUrl }) => toBlob(dataUrl));
@@ -322,6 +328,7 @@
       const el = findMedia(e.target, e.clientX, e.clientY);
       const media = el && describe(el);
       if (!media) return;
+      prepare(media);
       if (media.kind !== 'image') {
         passedToX = e; // 放行给 X，让它打开自己的菜单
         extendWhenOpen(e.clientX, e.clientY, media);

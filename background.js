@@ -1,7 +1,7 @@
 const HOSTS = new Set(['pbs.twimg.com', 'video.twimg.com']);
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  const run = { png, download }[msg.op];
+  const run = { prepare, png, download }[msg.op];
   if (!run) return;
   run(msg).then(
     (res) => reply({ ok: true, ...res }),
@@ -19,11 +19,11 @@ function check(urls) {
 }
 
 // 依次尝试候选地址（原图的格式不一定和页面显示的一致）
-async function fetchFirst(urls, init) {
+async function fetchFirst(urls) {
   check(urls);
   let status;
   for (const url of urls) {
-    const res = await fetch(url, init).catch(() => null);
+    const res = await fetch(url).catch(() => null);
     if (res?.ok) return res;
     if (res) status = res.status;
   }
@@ -39,8 +39,36 @@ function toDataUrl(blob) {
   });
 }
 
+// ---------- 右键时就开始准备，点菜单时多半已经好了 ----------
+
+const KEEP_MS = 60_000;
+const ready = new Map(); // 地址 → 准备好的结果（Promise）
+
+function prepareOnce(url, make) {
+  let result = ready.get(url);
+  if (!result) {
+    result = make();
+    ready.set(url, result);
+    const drop = () => ready.get(url) === result && ready.delete(url);
+    result.catch(drop); // 失败的不留着，点菜单时会重新试
+    setTimeout(drop, KEEP_MS);
+  }
+  return result;
+}
+
+const loadImage = (urls) => prepareOnce(urls[0], async () => (await fetchFirst(urls)).blob());
+const loadGif = (url) => prepareOnce(url, () => toGif(url));
+
+async function prepare({ kind, urls }) {
+  check(urls);
+  if (kind === 'image') await loadImage(urls);
+  if (kind === 'gif') await loadGif(urls[0]);
+}
+
+// ---------- 菜单动作 ----------
+
 async function png({ urls }) {
-  const bitmap = await createImageBitmap(await (await fetchFirst(urls)).blob());
+  const bitmap = await createImageBitmap(await loadImage(urls));
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
   canvas.getContext('2d').drawImage(bitmap, 0, 0);
   return { dataUrl: await toDataUrl(await canvas.convertToBlob({ type: 'image/png' })) };
@@ -51,12 +79,12 @@ async function download({ kind, urls, name }) {
   let url = urls[0];
   let ext = 'mp4';
   if (kind === 'gif') {
-    url = await toGif(url);
+    url = await loadGif(url);
     ext = 'gif';
   } else if (kind === 'image') {
-    const res = await fetchFirst(urls, { method: 'HEAD' });
-    url = res.url;
-    ext = (res.headers.get('content-type') ?? '').split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+    const blob = await loadImage(urls);
+    url = await toDataUrl(blob);
+    ext = blob.type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
   }
   await chrome.downloads.download({ url, filename: `${name.replace(/[^\w-]/g, '_')}.${ext}` });
 }
