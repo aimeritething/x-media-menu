@@ -1,0 +1,8 @@
+{
+  "name": {
+    "message": "X 媒体右键菜单"
+  },
+  "description": {
+    "message": "在 X 上右键图片、GIF、视频，直接下载，图片还能直接复制。"
+  }
+}
