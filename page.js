@@ -14,6 +14,18 @@
     }
   };
 
+  // 画面最大的 mp4，一样大时取码率高的。旧版 X 的数据可能没有码率，但地址里总有尺寸：/vid/avc1/1280x720/
+  function bestMp4(variants) {
+    const mp4s = variants
+      .map((v) => ({ url: v.url ?? v.src, type: v.content_type ?? v.type, bitrate: v.bitrate ?? 0 }))
+      .filter((v) => v.type === 'video/mp4' && v.url)
+      .map((v) => {
+        const [, w, h] = v.url.match(/\/(\d+)x(\d+)\//) ?? [0, 0, 0];
+        return { ...v, pixels: w * h };
+      });
+    return mp4s.sort((a, b) => b.pixels - a.pixels || b.bitrate - a.bitrate)[0]?.url;
+  }
+
   function fiberOf(el) {
     for (; el; el = el.parentElement) {
       const name = Object.keys(el).find((k) => k.startsWith('__reactFiber$'));
@@ -62,15 +74,7 @@
     try {
       const media = findMedia(e.target, e.detail);
       if (media) {
-        result = {
-          type: media.type,
-          url: media.url,
-          variants: (media.variants ?? []).map((v) => ({
-            url: v.url ?? v.src,
-            type: v.content_type ?? v.type,
-            bitrate: v.bitrate ?? 0,
-          })),
-        };
+        result = { type: media.type, url: media.url, mp4: bestMp4(media.variants ?? []) };
       }
     } catch {
       // X 改了内部结构时按“没找到”处理

@@ -61,8 +61,7 @@
     }
 
     const info = lookup(el, key);
-    const best = info?.variants.filter((v) => v.type === 'video/mp4').sort((a, b) => b.bitrate - a.bitrate)[0];
-    if (best) return { kind: info.type === 'animated_gif' ? 'gif' : 'video', name, urls: [best.url] };
+    if (info?.mp4) return { kind: info.type === 'animated_gif' ? 'gif' : 'video', name, urls: [info.mp4] };
     if (el.tagName === 'VIDEO' || /_video_thumb\//.test(key)) return null;
 
     const src = el.currentSrc || el.src;
@@ -291,13 +290,14 @@
 
   async function copyImage(media) {
     toast(t('copying'), { sticky: true });
-    const png = send({ op: 'png', urls: media.urls }).then(({ dataUrl }) => toBlob(dataUrl));
+    const res = send({ op: 'png', urls: media.urls });
+    const png = res.then(({ dataUrl }) => toBlob(dataUrl));
     const write = navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
     // 先等 png：剪贴板 API 只会报一个笼统的失败，真正的原因在这里
     write.catch(() => {});
     await png;
     await write;
-    toast(t('imageCopied'));
+    toast(t((await res).reduced ? 'copiedReduced' : 'imageCopied'));
   }
 
   async function copyLink(media) {
@@ -307,8 +307,8 @@
 
   async function download(media, as) {
     toast(as === 'gif' ? t('converting') : t('downloading'), { sticky: true });
-    await send({ op: 'download', ...media, kind: as });
-    toast(t('downloadStarted'));
+    const { reduced } = await send({ op: 'download', ...media, kind: as });
+    toast(t(reduced ? 'downloadReduced' : 'downloadStarted'));
   }
 
   function toBlob(dataUrl) {

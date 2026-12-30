@@ -22,12 +22,14 @@ function check(urls) {
 async function fetchFirst(urls) {
   check(urls);
   let status;
+  let missing = true; // 全是 404 之类的明确答复，重试也没用
   for (const url of urls) {
     const res = await fetch(url).catch(() => null);
     if (res?.ok) return res;
     if (res) status = res.status;
+    if (!res || res.status === 429 || res.status >= 500) missing = false;
   }
-  throw Object.assign(new Error('loadFailed'), { detail: status });
+  throw Object.assign(new Error('loadFailed'), { detail: status, missing });
 }
 
 function toDataUrl(blob) {
@@ -61,8 +63,28 @@ const isOriginal = (url) => new URL(url).searchParams.get('name') === 'orig';
 const loadOriginal = (urls) =>
   prepareOnce(urls[0], async () => (await fetchFirst(urls.filter(isOriginal))).blob());
 
-// 点菜单时用：原图没准备好就重新试一遍，实在取不到才用页面上的图
-const loadImage = (urls) => loadOriginal(urls).catch(async () => (await fetchFirst(urls)).blob());
+const RETRY_MS = [500, 1500];
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// 点菜单时用：原图取不到就多试几次，还不行才从大到小找压缩版，并用 reduced 告诉页面
+async function loadImage(urls) {
+  for (let i = 0; ; i++) {
+    try {
+      return { blob: await loadOriginal(urls), reduced: false };
+    } catch (err) {
+      if (err.missing || i === RETRY_MS.length) break;
+      await wait(RETRY_MS[i]);
+    }
+  }
+  const resized = ['4096x4096', 'large'].map((name) => {
+    const url = new URL(urls[0]);
+    url.searchParams.set('name', name);
+    return url.href;
+  });
+  const res = await fetchFirst([...resized, ...urls.filter((url) => !isOriginal(url))]);
+  return { blob: await res.blob(), reduced: true };
+}
+
 const loadGif = (url) => prepareOnce(url, () => toGif(url));
 
 async function prepare({ kind, urls }) {
@@ -74,26 +96,30 @@ async function prepare({ kind, urls }) {
 // ---------- 菜单动作 ----------
 
 async function png({ urls }) {
-  const bitmap = await createImageBitmap(await loadImage(urls));
+  const { blob, reduced } = await loadImage(urls);
+  const bitmap = await createImageBitmap(blob);
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
   canvas.getContext('2d').drawImage(bitmap, 0, 0);
-  return { dataUrl: await toDataUrl(await canvas.convertToBlob({ type: 'image/png' })) };
+  return { dataUrl: await toDataUrl(await canvas.convertToBlob({ type: 'image/png' })), reduced };
 }
 
 async function download({ kind, urls, name }) {
   check(urls);
   let url = urls[0];
   let ext = 'mp4';
+  let reduced = false;
   if (kind === 'gif') {
     url = await loadGif(url);
     await chrome.runtime.sendMessage({ op: 'keepGif', blobUrl: url });
     ext = 'gif';
   } else if (kind === 'image') {
-    const blob = await loadImage(urls);
-    url = await toDataUrl(blob);
-    ext = blob.type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+    const image = await loadImage(urls);
+    reduced = image.reduced;
+    url = await toDataUrl(image.blob);
+    ext = image.blob.type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
   }
   await chrome.downloads.download({ url, filename: `${name.replace(/[^\w-]/g, '_')}.${ext}` });
+  return { reduced };
 }
 
 // ---------- GIF 转换（在 offscreen 页面里做，后台没有 <video>） ----------
