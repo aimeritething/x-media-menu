@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Right-click an image, GIF, or video on [X](https://x.com) to download it. Images can be copied too.
 
-<img src="docs/menu.png" width="480" alt="Right-clicking an image on X opens a menu with Copy image, Download image, and Copy link">
+<img src="docs/menu.png" width="480" alt="Right-clicking a GIF on X opens a menu with Download GIF, Download MP4, and Copy Gif Address">
 
 ## Features
 

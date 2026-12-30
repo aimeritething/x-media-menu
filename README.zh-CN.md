@@ -4,7 +4,7 @@
 
 在 [X](https://x.com) 上右键图片、GIF 或视频，直接下载。图片还可以直接复制。
 
-<img src="docs/menu.png" width="480" alt="在 X 的图片上右键，弹出 Copy image、Download image、Copy link 三个选项">
+<img src="docs/menu.png" width="480" alt="在 X 的 GIF 上右键，弹出 Download GIF、Download MP4、Copy Gif Address 三个选项">
 
 ## 功能
 
