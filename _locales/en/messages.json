@@ -1,8 +1,8 @@
 {
   "name": {
-    "message": "Right-Click Media Menu for X"
+    "message": "Image, GIF & Video Saver for X"
   },
   "description": {
-    "message": "Right-click images, GIFs, and videos on X to download them. Images can be copied too."
+    "message": "Right-click to download images, GIFs, and videos from X. GIFs are saved as real .gif files, converted on your computer."
   }
 }

@@ -1,8 +1,8 @@
 {
   "name": {
-    "message": "X 媒體右鍵選單"
+    "message": "X 圖片、GIF、影片儲存"
   },
   "description": {
-    "message": "在 X 上對圖片、GIF、影片按右鍵即可下載，圖片還能直接複製。"
+    "message": "按右鍵就能下載 X 上的圖片、GIF 和影片。GIF 會存成真正的 .gif 檔案，在你的電腦上轉換。"
   }
 }

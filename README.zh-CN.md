@@ -1,4 +1,4 @@
-# X 媒体右键菜单
+# X 图片、GIF、视频保存
 
 [English](README.md) | 简体中文
 
@@ -45,7 +45,7 @@
 | `offscreen` | 在后台页面里把 mp4 转成 GIF |
 | `pbs.twimg.com`、`video.twimg.com` | 读取 X 的图片和视频 |
 
-插件不收集任何数据。
+插件不收集任何数据，详见[隐私政策](PRIVACY.md#隐私政策)。
 
 ## 代码结构
 
@@ -62,6 +62,8 @@
 | `i18n.js` | 菜单和提示的文案 |
 | `tests/` | 回归用例，用 `node --test` 运行（Node 22.7 或更高版本） |
 | `_locales/` | 插件名称和简介的翻译 |
+| `scripts/pack-store.mjs` | 打出上传 Chrome 商店用的 zip |
+| `store/` | 商店文案、截图和图标源文件 |
 
 X 改版后如果认不出视频，先看 `page.js` 里的 `findMedia`；如果按钮没加进 X 的菜单，先看 `content.js` 里的 `extendMenu`。
 

@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
   "name": "__MSG_name__",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "__MSG_description__",
   "default_locale": "en",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmrXmluXVJoe/JVsGU+woFUefJmxi6W1BRXesSg+8Rg+zQblkBXTXxG5pzxMiVGYepr2cwmsvCjunf12vCZPM3mxSjPpTe9wSjr30JuPhIV4c8TeWZRpLep/rWLoPSkLge6oqcdI4NoMBFTQ8b2xzaLY/5juPBpn+6NwpyhXGRMHqb34XyKkvgPnjH/oHNIOKy0KFSPHF5D1A4Aq0WZVy5tV4ITl1tZyWk5Onog27dnUNVEupYluCwufkGdUIxDKZ9A6PAMMkNEjtq+xodB+Ae2jZ+vAOoIrE71a4V5AwjCEp9zJKlz5zEHHs9ZmdkUx9AlbzW/kcMVWXDe13vlaFGQIDAQAB",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "homepage_url": "https://github.com/aimeritething/x-media-menu",
   "minimum_chrome_version": "116",
   "permissions": ["downloads", "offscreen"],
   "host_permissions": ["https://pbs.twimg.com/*", "https://video.twimg.com/*"],

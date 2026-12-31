@@ -1,8 +1,8 @@
 {
   "name": {
-    "message": "X 媒体右键菜单"
+    "message": "X 图片、GIF、视频保存"
   },
   "description": {
-    "message": "在 X 上右键图片、GIF、视频，直接下载，图片还能直接复制。"
+    "message": "右键就能下载 X 上的图片、GIF 和视频。GIF 存成真正的 .gif 文件，在你的电脑上转换。"
   }
 }

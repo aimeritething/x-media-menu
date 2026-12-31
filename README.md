@@ -1,4 +1,4 @@
-# Right-Click Media Menu for X
+# Image, GIF & Video Saver for X
 
 English | [简体中文](README.zh-CN.md)
 
@@ -45,7 +45,7 @@ Requires Chrome 116 or later. Don't move or delete the folder after installing: 
 | `offscreen` | Converting MP4 to GIF in a background page |
 | `pbs.twimg.com`, `video.twimg.com` | Reading images and videos from X |
 
-The extension doesn't collect any data.
+The extension doesn't collect any data. See the [privacy policy](PRIVACY.md).
 
 ## Code structure
 
@@ -62,6 +62,8 @@ There are no dependencies and no build step. Edit the code, reload the extension
 | `i18n.js` | Menu and message text |
 | `tests/` | Regression tests, run with `node --test` (Node 22.7 or later) |
 | `_locales/` | Translations of the extension's name and description |
+| `scripts/pack-store.mjs` | Builds the zip for the Chrome Web Store |
+| `store/` | Chrome Web Store text, screenshots, and icon sources |
 
 If X changes its site and videos are no longer recognized, start with `findMedia` in `page.js`. If the buttons no longer appear in X's menu, start with `extendMenu` in `content.js`.
 

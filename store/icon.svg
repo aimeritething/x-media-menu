@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- 四周留 16px，外圈淡淡的白光让黑底在深色页面上也分得清 -->
+  <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+  <rect x="16" y="16" width="96" height="96" rx="22" fill="#fff" opacity=".45" filter="url(#glow)"/>
+  <rect x="16" y="16" width="96" height="96" rx="22" fill="#000"/>
+  <path transform="translate(16 16)" fill="#fff" d="M36.387 76.318L75.391 20.615A34 34 0 0 0 36.387 76.318ZM42.121 80.333L61.623 52.482A17 17 0 0 1 42.121 80.333Z"/>
+</svg>
